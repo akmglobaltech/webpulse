@@ -1,4 +1,4 @@
-import { lookup as dnsLookup } from "node:dns/promises";
+import { resolve4 } from "node:dns/promises";
 import { isIP } from "node:net";
 import http from "node:http";
 import https from "node:https";
@@ -30,10 +30,10 @@ async function resolvePublicIPv4(host: string): Promise<string> {
     return host;
   }
   if (isIP(host) === 6) throw new Error("IPv6 targets are not supported by this initial scanner.");
-  const records = await dnsLookup(host, { all:true, verbatim:true });
-  if (!records.length) throw new Error("The hostname did not resolve.");
-  if (records.some(r => r.family !== 4 || isBlockedIPv4(r.address))) throw new Error("The hostname resolves to a private, reserved, or unsupported address.");
-  return records[0].address;
+  const records = await resolve4(host);
+  if (!records.length) throw new Error("The hostname has no public IPv4 address. IPv6-only targets are not supported yet.");
+  if (records.some(address => isBlockedIPv4(address))) throw new Error("The hostname resolves to a private or reserved address.");
+  return records[0];
 }
 function requestPinned(url: URL, ip: string): Promise<{status:number;headers:http.IncomingHttpHeaders;body:string}> {
   return new Promise((resolve,reject) => {
@@ -62,7 +62,7 @@ export async function fetchPublicWebsite(input:string) {
   for(let hop=0;hop<=MAX_REDIRECTS;hop++){
     if(!["http:","https:"].includes(current.protocol)) throw new Error("Only HTTP and HTTPS URLs are supported.");
     if(current.username || current.password) throw new Error("URLs containing credentials are not allowed.");
-    if(current.port && !["80","443"].includes(current.port)) throw new Error("Only standard HTTP and HTTPS ports are allowed.");
+    if(current.port) throw new Error("Only the default HTTP (80) and HTTPS (443) ports are allowed.");
     if(!current.hostname || current.hostname.includes("%")) throw new Error("Invalid hostname.");
     const pinnedIp=await resolvePublicIPv4(current.hostname);
     const response=await requestPinned(current,pinnedIp);
