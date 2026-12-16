@@ -76,3 +76,11 @@ export async function fetchPublicWebsite(input:string) {
   }
   throw new Error("Unable to fetch the target website.");
 }
+
+export async function validatePublicTarget(input: string) {
+  const url = new URL(input);
+  if (!["http:", "https:"].includes(url.protocol)) throw new Error("Only HTTP and HTTPS URLs are supported.");
+  if (url.username || url.password) throw new Error("URLs containing credentials are not allowed.");
+  if (url.port) throw new Error("Only the default HTTP (80) and HTTPS (443) ports are allowed.");
+  await resolvePublicIPv4(url.hostname);
+}
