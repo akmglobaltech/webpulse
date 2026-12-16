@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
-import {fetchPublicWebsite} from "@/lib/scanner/secure-fetch";
+import {fetchPublicWebsite,validatePublicTarget} from "@/lib/scanner/secure-fetch";
 import {runBasicAudit,scoreAudit} from "@/lib/scanner/audit";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -13,6 +13,8 @@ export async function POST(request:Request){
  if(!raw||raw.length>2048)return NextResponse.json({error:"Enter a valid website URL."},{status:400});
  let target:URL;try{target=new URL(/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(raw)?raw:"https://"+raw);if(!["http:","https:"].includes(target.protocol)||!target.hostname||target.username||target.password)throw Error();target.hash="";}catch{return NextResponse.json({error:"Enter a valid public HTTP or HTTPS website URL."},{status:400});}
  const normalizedHost=target.hostname.toLowerCase().replace(/^www\./,"");
+ try { await validatePublicTarget(target.toString()); }
+ catch (error) { return NextResponse.json({error:error instanceof Error?error.message:"Target is not publicly reachable."},{status:422}); }
  const {data:quota,error:quotaError}=await supabase.rpc("consume_scan_credit").single();
  if(quotaError)return NextResponse.json({error:"Unable to verify your scan allowance. Please try again."},{status:500});
  if(!quota?.allowed)return NextResponse.json({error:"Monthly scan limit reached ("+quota.scans_used+"/"+quota.scans_limit+")."},{status:429});
