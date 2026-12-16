@@ -7,7 +7,7 @@ export default async function DashboardPage(){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const [usageResult,websiteResult,reportResult,latestResult,profileResult]=await Promise.all([
   supabase.rpc("get_account_usage").single(),supabase.from("websites").select("id",{count:"exact",head:true}),
-  supabase.from("scan_reports").select("id",{count:"exact",head:true}),
+  supabase.from("scan_reports").select("id",{count:"exact",head:true}).eq("status","completed"),
   supabase.from("scan_reports").select("id,target_url,status,overall_score,grade,created_at").order("created_at",{ascending:false}).limit(5),
   supabase.from("profiles").select("display_name").eq("id",user.id).maybeSingle()
  ]);
