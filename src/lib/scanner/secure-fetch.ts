@@ -54,6 +54,8 @@ function requestPinned(url: URL, ip: string): Promise<{status:number;headers:htt
       response.on("error",reject);
     });
     request.setTimeout(TIMEOUT_MS,()=>request.destroy(new Error("Website request timed out.")));
+    const hardTimeout = setTimeout(() => request.destroy(new Error("Website scan exceeded the 8-second time limit.")), TIMEOUT_MS);
+    request.on("close", () => clearTimeout(hardTimeout));
     request.on("error",reject); request.end();
   });
 }
