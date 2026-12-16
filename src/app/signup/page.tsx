@@ -1,0 +1,6 @@
+import Link from "next/link";
+import {signUp} from "@/app/auth/actions";
+export default async function SignupPage({searchParams}:{searchParams:Promise<{error?:string}>}){
+ const p=await searchParams;
+ return <main className="authShell"><Link className="brand" href="/">web<span>pulse</span><i>.</i></Link><section className="authCard"><div className="eyebrow">START FOR FREE</div><h1>Create your<br/><em>workspace.</em></h1><p>Start auditing your website with the WEBPULSE free plan.</p>{p.error&&<div className="formError">{p.error}</div>}<form action={signUp}><label htmlFor="name">Your name</label><input id="name" name="name" type="text" autoComplete="name" maxLength={80}/><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required/><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required/><button className="primaryButton authSubmit" type="submit">Create free account <span>→</span></button></form><div className="authFoot">Already have an account? <Link href="/login">Sign in</Link></div></section><span className="authLegal">By creating an account, you agree to use WEBPULSE responsibly.</span></main>;
+}
