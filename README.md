@@ -1,42 +1,97 @@
 # WEBPULSE
 
-Website intelligence for founders, marketers, and agencies.
+Website intelligence SaaS platform — **Free + Pro** editions.
 
-WEBPULSE is being built as a full SaaS platform with Free and Pro plans. The initial stack is Next.js App Router, TypeScript, Supabase (Postgres + Auth), and Vercel.
+## Current foundation
 
-## Current status
+- Next.js App Router + TypeScript
+- Responsive WEBPULSE landing page and dashboard shell
+- Supabase browser and server clients using cookie-based SSR
+- Supabase request proxy for session refresh and claim validation
+- ESLint and TypeScript scripts
+- Environment template linked to the provisioned Supabase project
 
-This is the initial application scaffold. The Supabase project and its initial database schema already exist. Website scanning, billing, monitoring, and report generation are not implemented yet.
+## Connected infrastructure
+
+- GitHub: https://github.com/akmglobaltech/webpulse
+- Supabase project: `webpulse`
+- Project ref: `wnsoyprlawzbtclentwm`
+- Project URL: `https://wnsoyprlawzbtclentwm.supabase.co`
+- Region: `ap-southeast-1` (Singapore)
+
+The initial database schema is already provisioned in the connected Supabase project. It contains:
+
+- `profiles`
+- `websites`
+- `scan_reports`
+- `scan_results`
+- `subscriptions`
+- `usage_logs`
+- `monitoring`
+
+Row Level Security is enabled on the initial tables. Do not reapply a guessed or duplicate initial migration to the live database.
 
 ## Requirements
-- Node.js 20.9+
-- npm 10+
+
+- Node.js 20.9 or newer
+- npm 10 or newer
 
 ## Local setup
-1. Clone this repository.
-2. Install dependencies: `npm install`.
-3. Copy `.env.example` to `.env.local`.
-4. Set the Supabase project URL and publishable key. Never add secret/service-role keys to browser environment variables.
-5. Start the development server: `npm run dev`.
 
-Open http://localhost:3000.
+1. Clone the repository:
 
-## Environment variables
-| Variable | Description |
-| --- | --- |
-| NEXT_PUBLIC_SUPABASE_URL | Supabase project URL |
-| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Supabase publishable key |
+   ```bash
+   git clone https://github.com/akmglobaltech/webpulse.git
+   cd webpulse
+   ```
 
-## Security
-The website analyzer will fetch user-submitted URLs. Before enabling scans, implement strict SSRF protections: validate every DNS result and redirect, block loopback/private/link-local/reserved IP ranges and cloud metadata endpoints, enforce protocol/port allowlists, and apply connection/read timeouts and response-size limits. Never expose Supabase secret/service-role keys.
+2. Install dependencies:
 
-## Planned modules
-- Website and technical SEO analysis
-- On-page checks
-- SSL, security, DNS, and domain intelligence
-- Performance diagnostics
-- PDF reports
-- Website monitoring
-- Free/Pro usage limits and subscriptions
+   ```bash
+   npm install
+   ```
 
-The diagnostic score is an internal WEBPULSE metric, not a Google ranking score.
+3. Copy the environment template:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. In Supabase Dashboard → Project Settings → API Keys, copy the project's **publishable** key into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`.
+
+   Publishable keys are intended for browser use. Never put a Supabase secret/service-role key in a `NEXT_PUBLIC_` variable or commit privileged credentials to Git.
+
+5. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Open http://localhost:3000.
+
+## Scripts
+
+- `npm run dev` — local development
+- `npm run build` — production build
+- `npm run start` — production server
+- `npm run lint` — ESLint
+- `npm run typecheck` — TypeScript validation
+
+## URL scanner security requirements
+
+Before enabling user-submitted URL scans, implement and test:
+
+- HTTP/HTTPS protocol allowlisting.
+- DNS resolution checks that reject loopback, private, link-local, multicast, reserved, and cloud metadata IP ranges.
+- Revalidation of every redirect target after DNS resolution.
+- DNS rebinding and alternate IP-encoding defenses.
+- Strict connection/read timeouts and response-size limits.
+- Per-account and per-IP rate limits.
+- Safe parsing of untrusted HTML and response headers.
+- No service-role or secret key exposure in browser bundles.
+
+## Product status
+
+The repository currently contains the application foundation and a basic landing/dashboard shell. Authentication screens, website onboarding, the production URL scanner, scan reports, monitoring scheduler, subscription enforcement, and billing are not implemented yet. No scan scores or sample metrics are fabricated.
+
+Proprietary — all rights reserved.
