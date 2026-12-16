@@ -1,0 +1,14 @@
+"use client";
+import {useState} from "react";
+type Check={category:string;check_key:string;title:string;status:string;score:number;details:Record<string,string|number|boolean|null>};
+type Result={report_id:string;score:number;grade:string;passed:number;warnings:number;failed:number;final_url:string;checks:Check[]};
+export default function ScanPanel(){
+ const [url,setUrl]=useState("");const [loading,setLoading]=useState(false);const [error,setError]=useState("");const [result,setResult]=useState<Result|null>(null);
+ async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setLoading(true);setError("");setResult(null);try{const response=await fetch("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Scan failed.");setResult(data as Result);}catch(e){setError(e instanceof Error?e.message:"Unable to scan this website.");}finally{setLoading(false);}}
+ return <section className="scanPanel"><div className="panelHead"><div><div className="eyebrow">LIVE WEBSITE AUDIT</div><h2>Run a new scan</h2><p>Enter a public website URL to run real SEO and security checks.</p></div><span className="secureTag">● SSRF PROTECTED</span></div>
+ <form className="scanForm" onSubmit={submit}><input aria-label="Website URL" type="text" inputMode="url" placeholder="https://example.com" value={url} onChange={e=>setUrl(e.target.value)} required/><button className="primaryButton" type="submit" disabled={loading}>{loading?"Scanning…":"Analyze website →"}</button></form>
+ <p className="scanHint">Only public HTTP/HTTPS websites on standard ports are supported. Initial scan response limit: 1.5 MB.</p>
+ {error&&<div className="formError scanError">{error}</div>}{loading&&<div className="scanProgress"><span className="pulseDot"/> Fetching website, checking HTML and security headers…</div>}
+ {result&&<div className="scanResult"><div className="resultTop"><div><small>WEBSITE HEALTH SCORE</small><div className="resultScore">{result.score}<sup>/100</sup></div><span className="resultUrl">{result.final_url}</span></div><div className="grade">{result.grade}</div></div><div className="resultCounts"><span>✓ {result.passed} passed</span><span>! {result.warnings} warnings</span><span>× {result.failed} failed</span></div><div className="checkList">{result.checks.map(c=><div className="checkRow" key={c.check_key}><span className={"checkStatus "+c.status}>{c.status==="pass"?"✓":c.status==="warning"?"!":"×"}</span><span>{c.title}<small>{c.category.replace("_"," ")}</small></span><b>{c.score}/100</b></div>)}</div><p className="scoreNote">WEBPULSE diagnostic score based on the checks shown. It is not a Google ranking score or a Core Web Vitals measurement.</p></div>}
+ </section>;
+}
