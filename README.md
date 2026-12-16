@@ -2,34 +2,28 @@
 
 Website intelligence SaaS platform — **Free + Pro** editions.
 
-## Current foundation
+## Current implementation
 
 - Next.js App Router + TypeScript
-- Responsive WEBPULSE landing page and dashboard shell
-- Supabase browser and server clients using cookie-based SSR
-- Supabase request proxy for session refresh and claim validation
-- ESLint and TypeScript scripts
-- Environment template linked to the provisioned Supabase project
+- Responsive landing page and authenticated workspace dashboard
+- Supabase email/password sign-up, sign-in, email confirmation callback, and sign-out
+- Cookie-based Supabase SSR clients and request proxy session refresh
+- Live authenticated URL scanner connected to Supabase
+- Scan reports, check results, website records, and monthly usage quota persistence
+- Basic on-page SEO, technical, and HTTP security-header checks
+- SSRF-hardened outbound fetch: HTTP/HTTPS only, standard ports only, public IPv4 DNS validation, pinned-IP connections, redirect revalidation, 8-second socket timeout, and 1.5 MB response cap
+- User-owned RLS policies for website, report, and scan-result data
+- GitHub Actions typecheck, lint, and production-build workflow
 
 ## Connected infrastructure
 
 - GitHub: https://github.com/akmglobaltech/webpulse
-- Supabase project: `webpulse`
-- Project ref: `wnsoyprlawzbtclentwm`
-- Project URL: `https://wnsoyprlawzbtclentwm.supabase.co`
-- Region: `ap-southeast-1` (Singapore)
+- Supabase project: \`webpulse\`
+- Project ref: \`wnsoyprlawzbtclentwm\`
+- Project URL: \`https://wnsoyprlawzbtclentwm.supabase.co\`
+- Region: \`ap-southeast-1\` (Singapore)
 
-The initial database schema is already provisioned in the connected Supabase project. It contains:
-
-- `profiles`
-- `websites`
-- `scan_reports`
-- `scan_results`
-- `subscriptions`
-- `usage_logs`
-- `monitoring`
-
-Row Level Security is enabled on the initial tables. Do not reapply a guessed or duplicate initial migration to the live database.
+The Supabase database includes profiles, websites, scan reports, scan results, subscriptions, usage logs, monitoring, and plan limits. RLS is enabled. Scanner write policies are separately applied and ownership-scoped.
 
 ## Requirements
 
@@ -38,60 +32,52 @@ Row Level Security is enabled on the initial tables. Do not reapply a guessed or
 
 ## Local setup
 
-1. Clone the repository:
+1. Clone and install:
 
-   ```bash
+   \`\`\`bash
    git clone https://github.com/akmglobaltech/webpulse.git
    cd webpulse
-   ```
-
-2. Install dependencies:
-
-   ```bash
    npm install
-   ```
+   \`\`\`
 
-3. Copy the environment template:
+2. Copy \`.env.example\` to \`.env.local\`. Set \`NEXT_PUBLIC_SITE_URL\` to your local or production origin.
 
-   ```bash
-   cp .env.example .env.local
-   ```
+3. Start the app:
 
-4. In Supabase Dashboard → Project Settings → API Keys, copy the project's **publishable** key into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`.
-
-   Publishable keys are intended for browser use. Never put a Supabase secret/service-role key in a `NEXT_PUBLIC_` variable or commit privileged credentials to Git.
-
-5. Start the app:
-
-   ```bash
+   \`\`\`bash
    npm run dev
-   ```
+   \`\`\`
 
-6. Open http://localhost:3000.
+4. Open http://localhost:3000, create an account, confirm your email if confirmation is enabled, then sign in.
+
+Configure Supabase Auth → URL Configuration with your local and production site URLs. The allowed redirect URLs must include \`http://localhost:3000/auth/callback\` and your production \`/auth/callback\` URL. Configure SMTP for production email delivery.
+
+Publishable keys are intended for browser use. Never put a Supabase secret/service-role key in a \`NEXT_PUBLIC_\` variable or commit privileged credentials to Git.
 
 ## Scripts
 
-- `npm run dev` — local development
-- `npm run build` — production build
-- `npm run start` — production server
-- `npm run lint` — ESLint
-- `npm run typecheck` — TypeScript validation
+- \`npm run dev\` — local development
+- \`npm run build\` — production build
+- \`npm run start\` — production server
+- \`npm run lint\` — ESLint
+- \`npm run typecheck\` — TypeScript validation
 
-## URL scanner security requirements
+## Scanner scope and limitations
 
-Before enabling user-submitted URL scans, implement and test:
+The initial scanner performs 15 real checks covering title, meta description, H1, canonical, image alt text, HTML language, viewport, robots noindex, HTTP status, HTTPS, mixed content, CSP, HSTS, MIME sniffing protection, and clickjacking protection.
 
-- HTTP/HTTPS protocol allowlisting.
-- DNS resolution checks that reject loopback, private, link-local, multicast, reserved, and cloud metadata IP ranges.
-- Revalidation of every redirect target after DNS resolution.
-- DNS rebinding and alternate IP-encoding defenses.
-- Strict connection/read timeouts and response-size limits.
-- Per-account and per-IP rate limits.
-- Safe parsing of untrusted HTML and response headers.
-- No service-role or secret key exposure in browser bundles.
+Important limitations:
+- Only public IPv4 targets are supported. IPv6-only hosts are rejected.
+- Only default HTTP/HTTPS ports are allowed.
+- Redirects are revalidated and each connection is pinned to its resolved public IPv4 address.
+- The scan is a technical diagnostic, not a Google ranking score.
+- This initial release does not measure Lighthouse, PageSpeed, Core Web Vitals, full-site crawl depth, broken links, or JavaScript-rendered content.
+- Per-account monthly quota is enforced by the database. Distributed per-IP throttling, background jobs, monitoring schedules, PDF export, paid-plan checkout, and billing webhooks are not yet implemented.
+
+No fabricated scan scores or placeholder report data are shown.
 
 ## Product status
 
-The repository currently contains the application foundation and a basic landing/dashboard shell. Authentication screens, website onboarding, the production URL scanner, scan reports, monitoring scheduler, subscription enforcement, and billing are not implemented yet. No scan scores or sample metrics are fabricated.
+Authentication, the first live scan workflow, report persistence, and dashboard data are implemented in the repository. Production email delivery and redirect allowlists still require configuration in Supabase. Run the GitHub Actions checks and complete an end-to-end signup/scan test before public launch.
 
 Proprietary — all rights reserved.
